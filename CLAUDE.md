@@ -8,6 +8,7 @@
 | js/prompt.js | AI への指示文。設計図の形式を変えたら必ずここも直す（見本は samples.js の1つめ） |
 | js/ai.js / config.js | Gemini 呼び出しと返事の読み取り。ふだんは中継を使い、利用者が自分のキーを入れたときだけ直接呼ぶ |
 | supabase/functions/mac-ai | AI の中継。js/prompt.js をそのまま読み込む |
+| js/json.js | AI の返事を JSON として読む。小さな崩れは直す（軽いモデルは数字の抜けなどがよく起きる）。中継も使う |
 | js/view.js | three.js の表示とドット選び |
 | js/export.js | PNG 以外の書き出しと ZIP |
 | js/app.js | 画面 |
@@ -27,13 +28,13 @@
 - AI の出力とファイルは必ず `clean()` を通す。画面へは textContent で出す
 
 ## AI の中継（Supabase メイン kifnzvktwbomxthzvvgy）
-- **js/prompt.js・samples.js・中継のどれかを変えたら配置し直す**（指示文が中継に同梱されるため）:
+- **js/prompt.js・json.js・samples.js・中継のどれかを変えたら配置し直す**（指示文が中継に同梱されるため）:
   `npx supabase functions deploy mac-ai --project-ref kifnzvktwbomxthzvvgy --no-verify-jwt --use-api`
 - 回数: 1人（IP のハッシュ）1日 15 回、サイト全体 300 回。日本時間の0時に戻る。失敗した分は返す。数字は index.ts の先頭。15 回は index.html にも書いてある
 - 表 `mac_ai_log`、関数 `mac_srv_use / mac_srv_refund / mac_srv_keys`（service_role だけ）。SQL は supabase/migrations
 - キーは Vault の `mac_gemini_key_*`。なければ MetroBench の `mb_gemini_key_*` を共用する（今は共用）
 - 呼べるのは kaikomziu.github.io と localhost だけ。別の場所で公開するなら ALLOW に足す
-- モデルは順に試す。30 秒なにも届かない・503・404 なら次へ。全滅したら少し待って 4 周まで試す（全体で 135 秒まで）。Gemini のモデルは予告より早く消えることがあるので、失敗が増えたらまずログの `gemini モデル名 状態` を見る
+- モデルは順に試す。30 秒なにも届かない・503・404 なら次へ。無反応だったモデルはその依頼では二度と待たない。全滅したら少し待って 4 周まで試す（全体で 135 秒まで）。Gemini のモデルは予告より早く消えることがあるので、失敗が増えたらまずログの `gemini モデル名 状態` を見る
 
 ## 4D の書き出しが 2 種類ある理由
 自作の形つきスキンパックは、最近の統合版で形が反映されないという報告がある。そのためプレイヤーの描画定義に自分用の形を足すリソースパックを本命にしている（`query.is_local_player` で自分だけに適用）。`data/player.entity.json` は 1.26.0 の公式サンプル。ゲーム更新で動きがおかしくなったら新しい物に差し替える。

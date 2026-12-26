@@ -1,5 +1,6 @@
 // MineAvatarCraft の AI 中継。Gemini のキーは Vault から取り出し、ブラウザには渡さない
 import { SYSTEM, userText } from '../../../js/prompt.js';
+import { readDesign } from '../../../js/json.js';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -78,18 +79,21 @@ Deno.serve(async req => {
     const payload = JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: 'user', parts }],
       generationConfig: { responseMimeType: 'application/json', temperature: .8, maxOutputTokens: 32768, thinkingConfig: { thinkingBudget: 1024 } } });
 
-    const end = Date.now() + DEADLINE; let blocked = false;
+    const end = Date.now() + DEADLINE; let blocked = false; const silent = new Set<string>();
     // 混雑(503)は数秒でおさまることが多いので、全滅しても間をあけて 4 周まで試す
     rounds: for (let round = 0; round < 4 && !blocked; round++) {
      if (round) await new Promise(r => setTimeout(r, 3000 * round));
      for (const model of MODELS) for (const key of keys) {
+      if (silent.has(model)) break; // 無反応だったモデルは、この依頼ではもう待たない
       if (end - Date.now() < 15_000) break rounds;
       const g = await ask(model, key, payload, end);
       console.log('gemini', model, JSON.stringify({ ...g, text: g.text.length }));
+      if (!g.status) silent.add(model);
       if (g.status !== 200) { if ([400, 404, 503, 0].includes(g.status)) break; continue; } // 0 = 反応なし。キーを変えても同じなので次のモデルへ
       if (!g.text) { blocked = true; break rounds; }
-      try { JSON.parse(g.text.slice(g.text.indexOf('{'), g.text.lastIndexOf('}') + 1)); return out(200, { text: g.text, left: use.left }); }
-      catch { console.error('bad json', model, g.text.length); break; }
+      const j = g.finish === 'STOP' ? readDesign(g.text) : null;
+      if (j) return out(200, { text: JSON.stringify(j), left: use.left });
+      console.error('bad json', model, g.finish, g.text.length); break;
      }
     }
     await refund();

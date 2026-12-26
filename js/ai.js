@@ -2,11 +2,11 @@
 import { SYSTEM, userText } from './prompt.js';
 import { CONFIG } from './config.js';
 import { clean, build } from './model.js';
+import { readDesign } from './json.js';
 
 export function parse(text) {
-  const a = text.indexOf('{'), z = text.lastIndexOf('}');
-  if (a < 0 || z < a) throw new Error('AI の返事に設計図がありませんでした');
-  let j; try { j = JSON.parse(text.slice(a, z + 1)); } catch { throw new Error('設計図が途中で切れているか、形がくずれています。もう一度ためしてください'); }
+  if (!text.includes('{')) throw new Error('AI の返事に設計図がありませんでした');
+  const j = readDesign(text); if (!j) throw new Error('設計図が途中で切れているか、形がくずれています。もう一度ためしてください');
   const design = clean(j.design || j);
   if (!design.paint.length && !design.extras.length) throw new Error('設計図が空でした。希望をもう少しくわしく書いてください');
   build(design); // 組み立てられることを先に確かめる

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, clean, importSkin, skin64, faceRect, FACES } from '../js/model.js';
 import { SAMPLES } from '../js/samples.js';
+import { readDesign } from '../js/json.js';
 import * as ex from '../js/export.js';
 const png = async () => new Uint8Array([1, 2, 3]);
 const at = (b, x, y) => [...b.px.slice((y * b.S + x) * 4, (y * b.S + x) * 4 + 4)];
@@ -52,4 +53,16 @@ test('パック: 展開でき、参照がつながる', async () => {
     }
     if (n === 'sp4') assert.ok(out['geometry.json'][out['skins.json'].skins[0].geometry]);
   }
+});
+
+test('AI の返事の小さな崩れを直して読む', () => {
+  const ops = Array.from({ length: 9 }, () => ({ p: 'body', l: 0, f: 'all', fill: '#ff0000' })), good = JSON.stringify({ reply: 'ok', design: { palette: { a: '#ff0000' }, paint: ops, extras: [{ name: '角', bone: 'head' }] } });
+  assert.deepEqual(readDesign('```json\n' + good + '\n```'), JSON.parse(good));
+  const broken = good.replace('"paint":[', '"paint":[{"p":"arms","f":"sides","rect":[ ,10,4,2],"c":"a"},,{"p":"head","f":"front","rows":["aa",,"bb"]},{"p":"legs","f":"all","fill":"a",},');
+  assert.throws(() => JSON.parse(broken));
+  const d = readDesign(broken).design;
+  assert.equal(d.paint.length, 12); assert.deepEqual(d.paint[0].rect, [null, 10, 4, 2]); assert.deepEqual(d.paint[1].rows, ['aa', 'bb']); assert.equal(d.extras.length, 1);
+  assert.equal(clean(d).paint.length, 12);
+  assert.equal(readDesign(good.replace('}]}}', '}]')).design.extras.length, 1); // 括弧の閉じ忘れ
+  for (const s of ['', '{', '{"a":', '{"design":{"paint":[{"p":"body"', '{'.repeat(500) + '}']) assert.equal(readDesign(s), null);
 });
