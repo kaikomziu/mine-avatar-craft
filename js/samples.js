@@ -1,0 +1,62 @@
+// お手本（すべてオリジナル）。1つめは AI への見本としても使う
+export const SAMPLES = [
+{ name: 'きつねの郵便屋さん', model: 'classic',
+  palette: { o: '#e07a35', O: '#b9572a', w: '#fff3df', k: '#2b2230', e: '#3a2a1c', g: '#7fd0c0', n: '#27466e', N: '#1b3354', y: '#f2c14b', r: '#c93a3a', b: '#6d4226', B: '#4d2d1a' },
+  paint: [
+    { p: 'head', f: 'all', fill: 'o' }, { p: 'head', f: 'bottom', fill: 'w' },
+    { p: 'head', f: 'front', rows: ['oooooooo', 'oOooooOo', 'oooooooo', 'okkookko', 'wkgookgw', 'wwwwwwww', 'wwwkkwww', 'owwwwwwo'] },
+    { p: 'head', f: 'right', rows: ['ooooowww', 'oooowwww', 'Ooooowww'], at: [0, 5] }, { p: 'head', f: 'left', rows: ['wwwooooo', 'wwwwoooo', 'wwwooooO'], at: [0, 5] },
+    { p: 'head', f: 'all', noise: 6 },
+    { p: 'body', f: 'all', fill: 'n' }, { p: 'body', f: 'front', rows: ['nwwrrwwn', 'nnwrrwnn', 'nnnrrnnn', 'nynnnnyn', 'nnnnnnnn', 'nynnnnyn', 'nnnnnnnn', 'nynnnnyn', 'BBByyBBB', 'NnnnnnnN', 'NnnnnnnN', 'NNNNNNNN'] },
+    { p: 'body', f: 'sides', rect: [0, 8, 8, 1], c: 'B' }, { p: 'body', f: 'front', rect: [3, 8, 2, 1], c: 'y' }, { p: 'body', f: 'all', noise: 5 },
+    { p: 'arms', f: 'all', fill: 'n' }, { p: 'arms', f: 'sides', rect: [0, 7, 4, 1], c: 'y' }, { p: 'arms', f: 'sides', rect: [0, 8, 4, 4], c: 'O' }, { p: 'arms', f: 'bottom', fill: 'k' }, { p: 'arms', f: 'all', noise: 5 },
+    { p: 'legs', f: 'all', fill: 'N' }, { p: 'legs', f: 'sides', rect: [0, 8, 4, 4], c: 'b' }, { p: 'legs', f: 'sides', rect: [0, 11, 4, 1], c: 'B' }, { p: 'legs', f: 'sides', rect: [0, 7, 4, 1], c: 'B' }, { p: 'legs', f: 'bottom', fill: 'B' }, { p: 'legs', f: 'all', noise: 5 } ],
+  extras: [
+    { name: '耳', bone: 'head', at: [-5.6, 31, -1], size: [3, 5, 2], rot: [0, 0, -14], pivot: [-4, 31, 0], color: 'o', mirror: true, paint: [{ f: 'front', rows: ['oko', 'owo', 'www', 'www'] }] },
+    { name: '鼻先', bone: 'head', at: [-1.5, 25, -7], size: [3, 2, 3], color: 'w', paint: [{ f: 'top', fill: 'o' }, { f: 'front', rows: ['.k.'] }, { f: 'top', rect: [1, 2, 1, 1], c: 'k' }] },
+    { name: '帽子', bone: 'head', at: [-3.5, 32, -3.5], size: [7, 3, 7], color: 'n', paint: [{ f: 'sides', rect: [0, 2, 7, 1], c: 'y' }, { f: 'front', rows: ['..www..', '..wrw..'] }] },
+    { name: '帽子のつば', bone: 'head', at: [-3.5, 32, -6], size: [7, 1, 3], rot: [8, 0, 0], pivot: [0, 32, -3.5], color: 'k' },
+    { name: 'しっぽのつけ根', bone: 'body', at: [-1.5, 12, 2], size: [3, 3, 5], rot: [20, 0, 0], pivot: [0, 13.5, 2], color: 'o', motion: 'wag', amp: 16, hz: 0.6 },
+    { name: 'しっぽ', bone: 'body', parent: 'しっぽのつけ根', at: [-2.5, 11, 6], size: [5, 5, 7], rot: [28, 0, 0], pivot: [0, 13.5, 6.5], color: 'o', motion: 'wag', amp: 14, hz: 0.6, phase: -50 },
+    { name: 'しっぽの先', bone: 'body', parent: 'しっぽ', at: [-1.5, 12, 12.5], size: [3, 3, 4], rot: [18, 0, 0], pivot: [0, 13.5, 13], color: 'w', motion: 'wag', amp: 12, hz: 0.6, phase: -100 },
+    { name: 'かばん', bone: 'body', at: [4, 9, -3], size: [3, 6, 6], color: 'b', paint: [{ f: 'left', rows: ['BBBBBB', 'bbbbbb', 'bbyybb', 'BbbbbB'] }, { f: 'top', fill: 'B' }] },
+    { name: '手紙', bone: 'body', at: [4.5, 14, -2], size: [1, 3, 4], rot: [0, 0, 6], color: 'w', paint: [{ f: 'left', rows: ['w..w', '.rr.'] }] } ] },
+
+{ name: '雨雲の見習い魔法使い', model: 'slim',
+  palette: { s: '#f0c8a8', t: '#d9a684', h: '#5b6c9e', H: '#42507d', i: '#8fa3d1', e: '#2a3155', c: '#6fd3e8', w: '#f4f7fb', p: '#39406b', P: '#292e52', q: '#4e5790', y: '#ffd95e', b: '#c7d3e6', m: '#c4727c' },
+  paint: [
+    { p: 'head', f: 'all', fill: 's' }, { p: 'head', f: 'top', fill: 'h' }, { p: 'head', f: 'back', fill: 'h' }, { p: 'head', f: 'bottom', fill: 't' },
+    { p: 'head', f: 'front', rows: ['hhhhhhhh', 'hhihhihh', 'hihssshh', 'hssssssh', 'hsssssss', 'hsssssss', 'ssssssss', '.ssmmss.'] },
+    { p: 'head', f: 'front', rows: ['wessssew', 'wcsssscw'], at: [0, 4] },
+    { p: 'head', f: 'right', rows: ['hhhhhhhh', 'hhihhhhh', 'hhhhhhhh', 'hhhhhhss', 'hhhhhsss', 'hhhhssss', 'hhhhssss', 'hhhsssss'] }, { p: 'head', f: 'left', rows: ['hhhhhhhh', 'hhhhhihh', 'hhhhhhhh', 'sshhhhhh', 'ssshhhhh', 'sssshhhh', 'sssshhhh', 'ssssshhh'] },
+    { p: 'head', l: 1, f: 'wrap', rows: ['hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh', 'hihhhihhhihhhhihhhihhhihhihhhihh', 'hhhhhhhhhh.hh.hhhhhhhhhhhhhhhhhh', 'hhHhhhh.h......h.hhhhHhhhhHhhhHh', 'hHhhhh..h......h..hhhhHhhHhhhhhH', 'hhhHhh............hhHhhhhhhHhhhh', 'H.hh.h............h.hh.HHhHhhHhH', '...h................h...H.hH.H.h'] },
+    { p: 'body', f: 'all', fill: 'p' }, { p: 'body', f: 'front', rows: ['pwwsswwp', 'ppwwwwpp', 'pqpyypqp', 'pqppppqp', 'pqppppqp', 'pppppppp', 'yyyyyyyy', 'pqppppqp', 'pqppppqp', 'pqppppqp', 'PqPPPPqP', 'bbbbbbbb'] },
+    { p: 'body', f: 'sides', rect: [0, 6, 8, 1], c: 'y' }, { p: 'body', f: 'sides', rect: [0, 11, 8, 1], c: 'b' }, { p: 'body', f: 'all', noise: 5 },
+    { p: 'arms', f: 'all', fill: 'p' }, { p: 'arms', f: 'sides', rect: [0, 8, 4, 1], c: 'b' }, { p: 'arms', f: 'sides', rect: [0, 9, 4, 3], c: 's' }, { p: 'arms', f: 'bottom', fill: 't' }, { p: 'arms', f: 'all', noise: 4 },
+    { p: 'legs', f: 'all', fill: 'P' }, { p: 'legs', f: 'sides', rect: [0, 0, 4, 3], c: 'p' }, { p: 'legs', f: 'sides', rect: [0, 3, 4, 1], c: 'b' }, { p: 'legs', f: 'sides', rect: [0, 8, 4, 4], c: 'c' }, { p: 'legs', f: 'sides', rect: [0, 11, 4, 1], c: 'w' }, { p: 'legs', f: 'bottom', fill: 'w' }, { p: 'legs', f: 'all', noise: 4 } ],
+  extras: [
+    { name: 'つば', bone: 'head', at: [-7, 31.5, -7], size: [14, 1, 14], rot: [-4, 0, 0], pivot: [0, 32, 0], color: 'p', paint: [{ f: 'sides', fill: 'b' }] },
+    { name: '帽子の下', bone: 'head', parent: 'つば', at: [-4, 32.5, -4], size: [8, 4, 8], color: 'p', paint: [{ f: 'sides', rect: [0, 3, 8, 1], c: 'y' }] },
+    { name: '帽子の中', bone: 'head', parent: '帽子の下', at: [-2.5, 36, -2.5], size: [5, 4, 5], rot: [-12, 0, 6], pivot: [0, 36, 0], color: 'p' },
+    { name: '帽子の先', bone: 'head', parent: '帽子の中', at: [-1, 39.5, -1], size: [2, 4, 2], rot: [-28, 0, 10], pivot: [0, 39.5, 0], color: 'q', motion: 'nod', amp: 6, hz: 0.4 },
+    { name: '雨雲', bone: 'body', at: [8, 27, -2], size: [8, 3, 6], pivot: [12, 28, 0], color: 'w', motion: 'bob', amp: 12, hz: 0.35, paint: [{ f: 'bottom', fill: 'b' }, { f: 'sides', rect: [0, 2, 8, 1], c: 'b' }] },
+    { name: '雲のもこもこ', bone: 'body', parent: '雨雲', at: [9.5, 30, -1], size: [4, 2, 4], color: 'w' },
+    { name: '雨つぶ1', bone: 'body', parent: '雨雲', at: [9, 23.5, 0], size: [1, 2, 1], color: 'c', motion: 'bob', amp: 14, hz: 0.9 },
+    { name: '雨つぶ2', bone: 'body', parent: '雨雲', at: [12, 22, 2], size: [1, 2, 1], color: 'c', motion: 'bob', amp: 14, hz: 0.9, phase: 120 },
+    { name: '雨つぶ3', bone: 'body', parent: '雨雲', at: [14, 24, -1], size: [1, 2, 1], color: 'c', motion: 'bob', amp: 14, hz: 0.9, phase: 240 },
+    { name: 'すそ', bone: 'body', at: [-4.5, 9, -2.5], size: [9, 4, 5], color: 'p', paint: [{ f: 'sides', rect: [0, 3, 9, 1], c: 'b' }] } ] },
+
+{ name: '灯台守のロボット', model: 'classic',
+  palette: { w: '#ece7dc', W: '#c9c2b3', r: '#cf4436', R: '#9c2f27', d: '#2c343b', D: '#1d2328', g: '#6f7f88', y: '#ffd447', Y: '#fff2a8', c: '#58c4d6' },
+  paint: [
+    { p: 'head', f: 'all', fill: 'w' }, { p: 'head', f: 'front', rows: ['wwwwwwww', 'wggggggw', 'gddddddg', 'gdYddYdg', 'gdyddydg', 'gddddddg', 'wggggggw', 'wWdWdWdw'] }, { p: 'head', f: 'back', rows: ['..gggg..', '.gddddg.', '.gdrrdg.', '.gddddg.', '..gggg..'], at: [0, 1] }, { p: 'head', f: 'all', noise: 4 },
+    { p: 'body', f: 'all', fill: 'w' }, { p: 'body', f: 'sides', rect: [0, 3, 8, 3], c: 'r' }, { p: 'body', f: 'sides', rect: [0, 9, 8, 3], c: 'r' }, { p: 'body', f: 'front', rows: ['.dddd.', '.dccd.', '.dcYd.', '.dddd.'], at: [1, 5] }, { p: 'body', f: 'sides', shade: 16 }, { p: 'body', f: 'all', noise: 4 },
+    { p: 'arms', f: 'all', fill: 'g' }, { p: 'arms', f: 'sides', rect: [0, 0, 4, 4], c: 'r' }, { p: 'arms', f: 'top', fill: 'R' }, { p: 'arms', f: 'sides', rect: [0, 8, 4, 4], c: 'w' }, { p: 'arms', f: 'sides', rect: [0, 5, 4, 1], c: 'd' }, { p: 'arms', f: 'bottom', fill: 'd' }, { p: 'arms', f: 'all', noise: 4 },
+    { p: 'legs', f: 'all', fill: 'g' }, { p: 'legs', f: 'sides', rect: [0, 2, 4, 1], c: 'd' }, { p: 'legs', f: 'sides', rect: [0, 6, 4, 6], c: 'w' }, { p: 'legs', f: 'sides', rect: [0, 8, 4, 2], c: 'r' }, { p: 'legs', f: 'bottom', fill: 'd' }, { p: 'legs', f: 'all', noise: 4 } ],
+  extras: [
+    { name: '展望台', bone: 'head', at: [-5, 32, -5], size: [10, 1, 10], color: 'd' },
+    { name: 'ランプ', bone: 'head', at: [-2.5, 33, -2.5], size: [5, 5, 5], pivot: [0, 33, 0], color: 'y', motion: 'spin', hz: 0.25, paint: [{ f: 'front', rows: ['ddddd', 'dYYYd', 'dYYYd', 'dYYYd', 'ddddd'] }, { f: 'back', rows: ['ddddd', 'dYYYd', 'dYYYd', 'dYYYd', 'ddddd'] }, { f: 'left', fill: 'g' }, { f: 'right', fill: 'g' }] },
+    { name: '屋根', bone: 'head', at: [-4, 38, -4], size: [8, 1, 8], color: 'r' }, { name: '屋根の上', bone: 'head', at: [-2, 39, -2], size: [4, 2, 4], color: 'r' }, { name: '避雷針', bone: 'head', at: [-0.5, 41, -0.5], size: [1, 4, 1], color: 'g' },
+    { name: '肩あて', bone: 'rightArm', at: [-9, 22, -3], size: [5, 3, 6], rot: [0, 0, 8], color: 'r', mirror: true, paint: [{ f: 'sides', rect: [0, 2, 6, 1], c: 'W' }] },
+    { name: '背中のタンク', bone: 'body', at: [-3.5, 14, 2], size: [3, 8, 3], color: 'g', mirror: true, paint: [{ f: 'sides', rect: [0, 2, 3, 1], c: 'y' }] } ] },
+];

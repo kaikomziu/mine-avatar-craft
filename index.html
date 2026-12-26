@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MineAvatarCraft</title>
+<meta name="description" content="ことばで伝えると、AI がマイクラ用のスキンと 4D スキンを作ります。3D でぬって、そのまま書き出せます。">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body data-tab="ai">
+<header>
+  <h1>MineAvatarCraft</h1>
+  <input id="name" aria-label="アバターの名前" maxlength="40">
+  <button id="undo" title="元に戻す (Ctrl+Z)">元に戻す</button><button id="redo" title="やり直す (Ctrl+Y)">やり直す</button>
+  <button id="save">保存</button><button id="about">このサイトについて</button>
+</header>
+<main id="stage">
+  <div id="view"></div>
+  <div class="bar" role="group" aria-label="ポーズ"><button data-pose="idle" aria-pressed="true">立つ</button><button data-pose="walk">歩く</button><button data-pose="wave">手をふる</button><button data-pose="still">止める</button></div>
+  <p id="toast" role="status"></p>
+</main>
+<nav id="tabs"><button data-go="ai">AI</button><button data-go="paint">ぬる</button><button data-go="parts">パーツ</button><button data-go="out">書き出し</button><button data-go="lib">棚</button></nav>
+
+<section class="pane" data-pane="ai">
+  <h2>どんなアバターにする？</h2>
+  <form id="aiForm">
+    <div class="seg" role="group" aria-label="種類"><button type="button" data-mode="4d" aria-pressed="true">4D スキン</button><button type="button" data-mode="skin">普通のスキン</button></div>
+    <label for="prompt" class="vh">希望</label>
+    <textarea id="prompt" rows="5" maxlength="1500" placeholder="例: 苔むした遺跡を守るゴーレム。肩に小さな木が生えていて、胸の宝石が青く光る"></textarea>
+    <div id="ideas"></div>
+    <div class="row"><label class="btn" for="refImg">参考画像を付ける</label><input id="refImg" type="file" accept="image/*" class="vh"><span id="refName"></span><button type="button" id="refDel" hidden>外す</button></div>
+    <button class="main" id="make">新しく作る</button>
+    <button type="button" id="fix">いまのアバターを手直しする</button>
+    <p id="aiMsg" role="status"></p>
+    <p class="hint">書いた希望・参考画像・手直しする設計図は、このサイトの中継を通して Google の Gemini に送られます。中継では保存しません。</p>
+  </form>
+  <details id="keyBox"><summary>自分の API キーを使う（なくても作れます）</summary>
+    <p>そのままでも1人1日 15 回まで作れます。自分の Gemini キーを入れると、この回数に関係なく使えます。</p>
+    <label for="key">Gemini の API キー</label><input id="key" type="password" autocomplete="off" spellcheck="false">
+    <p>キーはこのブラウザにだけ保存し、Google にだけ送ります。<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で作れます。</p>
+  </details>
+  <details><summary>ChatGPT や Claude に頼む</summary>
+    <p>希望を書いてから指示文をコピーし、ChatGPT や Claude などに貼ります。返事をここに貼ると組み立てます。</p>
+    <button type="button" id="copyPrompt">指示文をコピー</button>
+    <label for="paste">AI の返事</label><textarea id="paste" rows="4"></textarea><button type="button" id="applyPaste">組み立てる</button>
+  </details>
+</section>
+
+<section class="pane" data-pane="paint">
+  <h2>3D の上に直接ぬる</h2>
+  <div class="seg" id="tools" role="group" aria-label="道具"><button data-tool="look" aria-pressed="true">見る</button><button data-tool="pen">ペン</button><button data-tool="fill">面をぬる</button><button data-tool="pickc">色を拾う</button><button data-tool="erase">消す</button></div>
+  <div class="seg" id="layers" role="group" aria-label="層"><button data-layer="0" aria-pressed="true">下の層</button><button data-layer="1">上の層</button></div>
+  <p class="hint">上の層は髪や上着など、少し浮いた所です。消せるのは上の層だけです。体の外側をドラッグすると回せます。</p>
+  <div class="row"><label for="color">色</label><input type="color" id="color" value="#e07a35"></div><div id="swatches"></div>
+  <h3>展開図</h3><canvas id="flat" width="64" height="64"></canvas>
+  <div class="row"><label class="btn" for="skinFile">スキン画像を読み込む</label><input type="file" id="skinFile" accept="image/png" class="vh">
+  <button id="slim">腕の太さを変える</button></div>
+</section>
+
+<section class="pane" data-pane="parts">
+  <h2>4D の立体パーツ</h2><div id="partList"></div><button id="addPart">箱を足す</button><div id="partEdit"></div>
+</section>
+
+<section class="pane" data-pane="out">
+  <h2>マイクラに入れる</h2>
+  <article><h3>スキン画像</h3><p>Java 版と統合版の両方で使えます。立体パーツは入りません。</p><button class="main" data-out="png">PNG を保存</button></article>
+  <article id="out4d"><h3>4D リソースパック</h3><p>統合版用です。立体パーツと動きが入ります。ファイルを開いて取り込み、設定の「グローバルリソース」で有効にします。</p>
+    <p class="hint"><b>実機では未確認です。</b>マイクラ本体で正しく表示されるかは、まだ確かめていません。おかしいときは、設定の「グローバルリソース」から外すと元に戻ります。</p>
+    <label class="check"><input type="checkbox" id="everyone">ほかのプレイヤーも同じ姿にする</label><button class="main" data-out="rp">4D .mcpack を保存</button>
+    <p class="hint">この姿が見えるのは、このパックを入れた端末だけです。プレイヤーの見た目を変えるほかのパックとは、いっしょに使えないことがあります。</p></article>
+  <article><h3>スキンパック</h3><p>統合版のスキン選択画面に並びます。</p><button data-out="sp">普通の .mcpack</button> <button data-out="sp4">4D 形つき .mcpack</button>
+    <p class="hint">最近の統合版では、4D 形つきスキンパックの形が反映されないという報告があります。そのときは上の 4D リソースパックを使ってください。</p></article>
+  <article><h3>制作用</h3><p>Blockbench で開ける形と、このサイトで続きを作れる設計図です。</p><button data-out="bb">Blockbench 用 zip</button> <button data-out="json">設計図を保存</button> <label class="btn" for="jsonFile">設計図を開く</label><input type="file" id="jsonFile" accept=".json,application/json" class="vh"></article>
+</section>
+
+<section class="pane" data-pane="lib"><h2>お手本</h2><div id="samples" class="grid"></div><h2>保存したアバター</h2><p class="hint">このブラウザの中にだけ保存します。</p><div id="saved" class="grid"></div></section>
+
+<dialog id="aboutBox"><h2>MineAvatarCraft <span id="ver"></span></h2>
+  <p>ことばから、スキンと 4D スキンを作るサイトです。</p><p>制作: かるわか<br>このサイトは AI（Claude Code）で作成しました。3D 表示に three.js（MIT）を使っています。</p>
+  <p>非公式のファン制作ツールです。Mojang・Microsoft の承認や提携はありません。NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+  <h3>更新履歴</h3><div id="log"></div><form method="dialog"><button class="main">閉じる</button></form></dialog>
+<script type="module" src="js/app.js"></script>
+</body></html>
